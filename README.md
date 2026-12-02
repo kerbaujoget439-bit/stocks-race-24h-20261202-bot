@@ -34,7 +34,7 @@ robust (few parameters, no overfitting to single bars):
 node <kit>/cli/makefun.mjs grade-local --kit <kit> --bot . --driver process
 ```
 
-Dev-window result (grade-local, process driver): **net PnL +$6.11 USDC,
+Dev-window result (grade-local, process driver): **net PnL +$6.19 USDC,
 22 trades, max drawdown 1.17%** — passes the dev gate (PnL > 0) and the
 minimum bar (≥ 20 trades, ≤ 25% drawdown). Determinism verified: two
 grade-local runs produce identical action logs.
