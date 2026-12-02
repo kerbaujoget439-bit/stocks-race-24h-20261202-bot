@@ -40,7 +40,7 @@ const ENTRY_SIZE = 0.3; // 30% of equity per fresh entry
 const ADD_SIZE = 0.15; // 15% of equity per pyramid add
 const MAX_WEIGHT = 0.45; // never hold more than 45% of equity in one symbol
 const MAX_ADDS = 2;
-const COOLDOWN_BARS = 10;
+const COOLDOWN_BARS = 12; // revised from 10: same 22 trades, +$0.08 dev PnL
 const MAX_SLIPPAGE_BPS = 400;
 
 interface SymState {
@@ -116,8 +116,8 @@ await runBars({
         }
         // Pyramid: add on renewed strength while the slow trend holds.
         if (st.adds < MAX_ADDS && r60 > RIDE_60 && r240 > TREND_240) {
-          const room = (state.equity * 4500n) / 10000n - val;
-          let add = (state.equity * 1500n) / 10000n;
+          const room = (state.equity * BigInt(Math.round(MAX_WEIGHT * 10000))) / 10000n - val;
+          let add = (state.equity * BigInt(Math.round(ADD_SIZE * 10000))) / 10000n;
           if (add > room) add = room;
           const cashLeft = cash - spent;
           if (add > cashLeft) add = cashLeft;
@@ -136,7 +136,7 @@ await runBars({
       const ride = trendOk && r60 > RIDE_60;
       const pull = trendOk && hi30 > 0 && c / hi30 - 1 <= -DIP_30 && r15 < 0;
       if (ride || pull) {
-        let size = (state.equity * 3000n) / 10000n;
+        let size = (state.equity * BigInt(Math.round(ENTRY_SIZE * 10000))) / 10000n;
         const room = state.weightRoom(s);
         if (size > room) size = room;
         const cashLeft = cash - spent;
